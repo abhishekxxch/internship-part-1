@@ -1,5 +1,8 @@
 # Frontend assignment: "What do I do first?"
 
+> **Redesign complete:** See [NOTES.md](NOTES.md) for the 3 morning triage questions, what was grouped/moved/added, and how AI tools were used.
+> Use the **50 / Empty / 5×** toggle in the header (or mobile drawer) to switch between the normal dataset, empty state, and 5× overloaded state (250 items). Use the theme toggle to switch between warm paper (light) and warm espresso (dark).
+
 This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
 
 ![The starting screen](docs/starting-screen.png)

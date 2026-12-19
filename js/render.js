@@ -182,7 +182,7 @@ export function renderTriageStrip(counts, activeBucket) {
       value: counts.today,
       tone: "today",
       iconName: "today",
-      note: counts.today > 0 ? "Shipping Fri, Nov 20" : "Nothing due today",
+      note: counts.today > 0 ? "Fri, Nov 20" : "Nothing due today",
     },
     {
       id: "client_review",
@@ -293,7 +293,7 @@ export function renderFilterSelectOptions(clientOrder, types, filters, peopleMap
   ].join("");
 
   const statusOpts = [
-    `<option value="active" ${filters.status === "active" ? "selected" : ""}>Open (+ collapsed done)</option>`,
+    `<option value="active" ${filters.status === "active" ? "selected" : ""}>Open work</option>`,
     `<option value="all" ${filters.status === "all" ? "selected" : ""}>All statuses</option>`,
     ...STATUS_ORDER.map(
       (s) =>
@@ -405,6 +405,7 @@ function renderRow(item, selectedId) {
           <span class="row-id">${escapeHtml(item.id)}</span>
           <span class="meta-sep">·</span>
           <span>${clientBrand}</span>
+          <span class="row-meta-type"><span class="meta-sep">·</span> ${escapeHtml(item.type)}</span>
         </div>
       </div>
 
@@ -430,7 +431,7 @@ function renderColumnHeader() {
   return `
     <div class="list-col-head" aria-hidden="true">
       <span>Work item</span>
-      <span>Type</span>
+      <span class="col-type">Type</span>
       <span>Status</span>
       <span>Priority</span>
       <span>Owners</span>

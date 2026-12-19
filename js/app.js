@@ -181,16 +181,25 @@ function renderAll() {
   const filteredItems = applyBucketAndStatus(scopedItems, filters);
   const sortedItems = sortItems(filteredItems, filters.sortBy);
 
-  const uniqueClients = new Set(allItems.map((i) => i.client)).size;
+  const scopedClients = new Set(scopedItems.map((i) => i.client)).size;
   if (filters.mode === "empty") {
     els.subtitle.textContent = `${formatLongDate(studio.today)} · No items loaded`;
+  } else if (filters.client !== "all") {
+    els.subtitle.textContent = `${formatLongDate(studio.today)} · ${triageCounts.open} open · ${triageCounts.done} done`;
+  } else if (filters.owner !== "all") {
+    const role = studio.peopleMap[filters.owner]?.role;
+    const rolePrefix = role ? `${role} · ` : "";
+    els.subtitle.textContent = `${rolePrefix}${triageCounts.open} open · ${triageCounts.done} done across ${scopedClients} ${scopedClients === 1 ? "client" : "clients"}`;
   } else {
-    els.subtitle.textContent = `${formatLongDate(studio.today)} · ${triageCounts.open} open · ${triageCounts.done} done across ${uniqueClients} clients`;
+    els.subtitle.textContent = `${formatLongDate(studio.today)} · ${triageCounts.open} open · ${triageCounts.done} done across ${scopedClients} ${scopedClients === 1 ? "client" : "clients"}`;
   }
 
   // Overloaded / edited banner
   const editCount = appState.overrides.size;
-  if (filters.mode === "overloaded") {
+  if (filters.mode === "empty") {
+    els.modeBanner.hidden = true;
+    els.modeBanner.innerHTML = "";
+  } else if (filters.mode === "overloaded") {
     els.modeBanner.hidden = false;
     els.modeBanner.innerHTML = `
       <span class="mode-banner-text">${icon("layers")}<span><strong>Overloaded state (5×):</strong> Showing ${allItems.length} generated items. Groups cap at ${GROUP_PAGE_SIZE} rows for fast scanning.</span></span>
@@ -202,6 +211,7 @@ function renderAll() {
       <button type="button" class="mode-banner-btn" data-reset-edits="true">Reset edits</button>`;
   } else {
     els.modeBanner.hidden = true;
+    els.modeBanner.innerHTML = "";
   }
 
   // Triage strip & team workload strip
