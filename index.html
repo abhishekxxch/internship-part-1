@@ -4,55 +4,150 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All work · Workspace</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("workspace-theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+  <a class="skip-link" href="#work-list">Skip to work list</a>
 
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
+  <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-head">
+      <div class="brand-lockup">
+        <span class="brand">Workspace</span>
+        <span class="brand-sub">Studio tracker</span>
+      </div>
+      <button type="button" class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close navigation"></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <section class="nav-group">
+        <h2 class="nav-label">Production</h2>
+        <div id="scope-links"></div>
+      </section>
+
+      <section class="nav-group">
+        <h2 class="nav-label">Clients</h2>
+        <div id="client-links"></div>
+      </section>
+
+      <section class="nav-group">
+        <h2 class="nav-label">Team</h2>
+        <div id="team-links"></div>
+      </section>
     </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-state-label">Dataset state</div>
+      <div class="segmented sidebar-modes" id="sidebar-mode-switcher" role="group" aria-label="Dataset state"></div>
+    </div>
   </aside>
 
   <main class="main">
     <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
+      <div class="page-head-left">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"></button>
+        <div class="title-block">
+          <h1 id="page-title">All work</h1>
+          <p class="subtitle" id="subtitle">Loading studio work…</p>
+        </div>
+      </div>
+
+      <div class="page-head-right">
+        <div class="segmented header-modes" id="header-mode-switcher" role="group" aria-label="Dataset state"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" aria-pressed="false"></button>
+      </div>
     </header>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <div class="mode-banner" id="mode-banner" hidden></div>
+
+    <section class="triage-strip" id="triage-strip" aria-label="10 am triage summary"></section>
+
+    <section class="workload-strip" id="workload-strip" aria-label="Team workload"></section>
+
+    <section class="controls" aria-label="Filter and view options">
+      <div class="controls-row">
+        <label class="search-field">
+          <span class="search-icon" id="search-icon"></span>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search ID, title, client, owner…  (/)"
+            aria-label="Search work items"
+            autocomplete="off"
+          >
+          <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden></button>
+        </label>
+
+        <div class="filter-selects">
+          <select id="filter-client" aria-label="Filter by client"></select>
+          <select id="filter-status" aria-label="Filter by status"></select>
+          <select id="filter-priority" aria-label="Filter by priority"></select>
+          <select id="filter-type" aria-label="Filter by work type"></select>
+        </div>
+      </div>
+
+      <div class="controls-subrow">
+        <div class="group-control">
+          <span class="control-label">Group</span>
+          <div class="segmented" id="group-switcher" role="group" aria-label="Group work by"></div>
+        </div>
+
+        <div class="subrow-right">
+          <label class="sort-control">
+            <span class="control-label">Sort</span>
+            <select id="sort-select" aria-label="Sort work items">
+              <option value="urgency">Urgency &amp; due</option>
+              <option value="due">Due date</option>
+              <option value="priority">Priority</option>
+              <option value="id">ID</option>
+              <option value="client">Client</option>
+            </select>
+          </label>
+          <div class="bulk-group-actions" id="bulk-group-actions">
+            <button type="button" class="text-btn" id="expand-all-btn">Expand all</button>
+            <button type="button" class="text-btn" id="collapse-all-btn">Collapse all</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="active-chips" id="active-chips" hidden></div>
+    </section>
+
+    <section class="work-list" id="work-list" aria-live="polite" aria-label="Work items">
+      <div class="loading-skeleton" aria-busy="true" aria-label="Loading work items">
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+    </section>
   </main>
 
-  <script type="module" src="app.js"></script>
+  <dialog class="detail-drawer" id="detail-drawer" aria-labelledby="drawer-title">
+    <div class="drawer-inner" id="drawer-content"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
