@@ -848,8 +848,9 @@ h1 {
 
 select {
   height: 36px;
-  padding: 0 28px 0 10px;
-  line-height: 1.2;
+  padding: 6px 28px 6px 10px;
+  line-height: 22px;
+  vertical-align: middle;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23645e52' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center;
@@ -904,7 +905,8 @@ select:hover {
 
 .sort-control select {
   height: 30px;
-  padding: 0 26px 0 9px;
+  padding: 4px 26px 4px 9px;
+  line-height: 20px;
   font-size: 0.75rem;
   white-space: nowrap;
 }
